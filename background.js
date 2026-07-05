@@ -334,21 +334,47 @@ async function seedDefaults() {
   if (Object.keys(patch).length) await sset(patch);
 }
 
+// Create alarms only if missing, so cold restarts don't reset the predict
+// alarm's delay (which would keep pushing predictions back).
+async function ensureAlarms() {
+  if (!(await chrome.alarms.get(ALARM_PREDICT))) {
+    await chrome.alarms.create(ALARM_PREDICT, { periodInMinutes: 5, delayInMinutes: 1 });
+  }
+  if (!(await chrome.alarms.get(ALARM_REPORT))) {
+    await scheduleWeeklyReport();
+  }
+}
+
+// On a cold worker start, keep an already-valid session rather than ending it —
+// that avoids splitting one long focus session into fragments at restart
+// boundaries. Only end/switch if the active tab actually changed while asleep.
+async function reconcileSession() {
+  const [session, tab] = await Promise.all([getSession(), focusedActiveTab()]);
+  if (!tab || !isTrackableUrl(tab.url)) {
+    await endSession();
+    return;
+  }
+  if (session && session.tabId === tab.id && session.url === tab.url) return;
+  await switchTo(tab);
+}
+
 async function init() {
   await seedDefaults();
-  await chrome.alarms.create(ALARM_PREDICT, { periodInMinutes: 5, delayInMinutes: 1 });
-  await scheduleWeeklyReport();
-  const tab = await focusedActiveTab();
-  await switchTo(tab);
+  await ensureAlarms();
+  await reconcileSession();
   await refreshFocusAndBlocking();
 
   // First-run convenience: if there is data but no report yet, generate one.
-  // Fire-and-forget so report generation (which may call Ollama) never blocks
+  // Guarded by a flag + fire-and-forget so it runs at most once and never blocks
   // the serialized tab-tracking chain.
-  const reports = await getAllReports();
-  const visits = await getVisitsSince(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  if (!reports.length && visits.length > 3) {
-    generateWeeklyReportNow().catch((e) => console.error('[meridian] first-run report', e));
+  const { firstRunReportDone } = await sget('firstRunReportDone');
+  if (!firstRunReportDone) {
+    const reports = await getAllReports();
+    const visits = await getVisitsSince(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    if (!reports.length && visits.length > 3) {
+      await sset({ firstRunReportDone: true });
+      generateWeeklyReportNow().catch((e) => console.error('[meridian] first-run report', e));
+    }
   }
 }
 

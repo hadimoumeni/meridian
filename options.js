@@ -183,6 +183,7 @@ $('deleteData').addEventListener('click', async () => {
     [KEYS.currentFocusScore]: 0.7,
     [KEYS.lastReportWeek]: null,
     [KEYS.overrideUntil]: 0,
+    firstRunReportDone: false,
   });
   chrome.runtime.sendMessage({ type: 'REEVALUATE' }).catch(() => {});
   s.textContent = 'all data deleted · model reset to priors.';
