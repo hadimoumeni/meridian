@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="styles/fonts.css" />
+  <link rel="stylesheet" href="styles/ui.css" />
+  <style>
+    body { width: 380px; padding: 0; overflow-x: hidden; }
+    .wrap { padding: 18px 18px 14px; }
+    header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .brand { font-size: 15px; letter-spacing: 0.02em; color: var(--text-primary); font-weight: 500; }
+    .brand .sl { color: var(--text-slash); }
+    .brand-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 0.08em; }
+    section { margin-bottom: 20px; }
+
+    /* score */
+    .score-row { display: flex; align-items: center; gap: 16px; }
+    .score-num { font-size: 54px; font-weight: 500; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .score-meta { flex: 1; }
+    .score-state { font-size: 11px; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .score-bar { height: 4px; background: var(--border-default); border-radius: 2px; overflow: hidden; }
+    .score-bar > div { height: 100%; width: 0; border-radius: 2px; transition: width 0.6s var(--ease-out-expo), background 0.4s; }
+
+    /* timeline */
+    .timeline {
+      display: flex; height: 26px; border-radius: 4px; overflow: hidden; gap: 1px;
+      background: var(--border-subtle); margin-bottom: 12px;
+    }
+    .timeline .seg { min-width: 1px; transition: opacity 0.2s; }
+    .timeline .seg:hover { opacity: 0.7; }
+    .empty { font-size: 11px; color: var(--text-muted); padding: 6px 0; }
+
+    /* stats */
+    .stat-row { display: flex; gap: 10px; }
+    .stat { flex: 1; }
+    .stat-val { font-size: 18px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .stat-key { font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em; margin-top: 2px; }
+
+    /* lists */
+    .row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; padding: 3px 0; }
+    .row .name { color: var(--text-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .val { color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-left: 10px; flex-shrink: 0; }
+    .dotc { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+    /* toggle */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+    #blockStatus { font-size: 11.5px; }
+    .switch { position: relative; width: 34px; height: 18px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: var(--border-default);
+      border: 1px solid var(--border-hover); border-radius: 999px; cursor: pointer; transition: 0.3s;
+    }
+    .slider::before {
+      content: ''; position: absolute; width: 12px; height: 12px; left: 2px; top: 2px;
+      background: var(--text-secondary); border-radius: 50%; transition: 0.3s var(--ease-out-expo);
+    }
+    input:checked + .slider { background: rgba(74, 222, 128, 0.18); border-color: rgba(74, 222, 128, 0.5); }
+    input:checked + .slider::before { transform: translateX(16px); background: var(--green); }
+
+    /* report */
+    #reportMeta { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.03em; }
+    .report-body {
+      font-size: 11.5px; line-height: 1.7; color: var(--text-body); max-height: 168px;
+      overflow-y: auto; white-space: pre-wrap; padding-right: 6px;
+    }
+    .insight { font-size: 11px; color: var(--text-secondary); padding: 2px 0 2px 12px; position: relative; }
+    .insight::before { content: '·'; position: absolute; left: 2px; color: var(--text-slash); }
+    .ghost-btn {
+      margin-top: 12px; width: 100%; background: transparent; border: 1px solid var(--border-default);
+      color: var(--text-secondary); padding: 7px; border-radius: 4px; cursor: pointer;
+      font-size: 11px; letter-spacing: 0.05em; transition: 0.25s;
+    }
+    .ghost-btn:hover { border-color: var(--border-hover); color: var(--text-body); }
+    .ghost-btn:disabled { opacity: 0.5; cursor: default; }
+
+    footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; color: var(--text-muted); padding-top: 6px; border-top: 1px solid var(--border-subtle);
+    }
+    footer a { border: 0; color: var(--link-default); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="animate-in">
+      <div class="brand">meridian<span class="sl">/</span></div>
+      <div class="brand-sub">attention intelligence</div>
+    </header>
+
+    <section class="animate-in d1">
+      <div class="section-label">focus-score</div>
+      <div class="score-row">
+        <div class="score-num" id="scoreNum">--</div>
+        <div class="score-meta">
+          <div class="score-state" id="scoreState">predicted focus</div>
+          <div class="score-bar"><div id="scoreFill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="animate-in d2">
+      <div class="section-label">today</div>
+      <div class="timeline" id="timeline"></div>
+      <div class="empty" id="todayEmpty" hidden>no sessions tracked yet today</div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val" id="tTracked">0m</div><div class="stat-key">tracked</div></div>
+        <div class="stat"><div class="stat-val" id="tFocused">0m</div><div class="stat-key">focused</div></div>
+        <div class="stat"><div class="stat-val" id="tSwitch">0</div><div class="stat-key">switch/hr</div></div>
+      </div>
+    </section>
+
+    <section class="animate-in d3">
+      <div class="section-label">this-week</div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val" id="wTracked">0h</div><div class="stat-key">tracked</div></div>
+        <div class="stat"><div class="stat-val" id="wFocus">--</div><div class="stat-key">avg focus</div></div>
+        <div class="stat"><div class="stat-val" id="wDeep">0h</div><div class="stat-key">deep work</div></div>
+      </div>
+      <div id="topDomains" style="margin-top:12px"></div>
+    </section>
+
+    <section class="animate-in d4">
+      <div class="section-label">blocking</div>
+      <div class="toggle-row">
+        <div id="blockStatus">predictive blocking</div>
+        <label class="switch"><input type="checkbox" id="blockToggle" /><span class="slider"></span></label>
+      </div>
+      <div id="blockedList" style="margin-top:10px"></div>
+    </section>
+
+    <section class="animate-in d5">
+      <div class="section-label">report</div>
+      <div id="reportMeta"></div>
+      <div id="reportInsights"></div>
+      <div class="report-body" id="reportBody">No weekly report yet. It generates automatically every Sunday at 9am — or run it now.</div>
+      <button class="ghost-btn" id="genReport">generate now</button>
+    </section>
+
+    <footer class="animate-in d6">
+      <a id="openOptions" href="#">/settings</a>
+      <span>local-only · nothing leaves this device</span>
+    </footer>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

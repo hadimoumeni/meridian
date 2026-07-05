@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian — attention intelligence</title>
+  <meta name="description" content="A Chrome extension that audits your focus patterns, predicts when attention fragments, and blocks distractions before you reach them. Fully local." />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <meta property="og:title" content="Meridian — attention intelligence" />
+  <meta property="og:description" content="Audits focus patterns, predicts fragmentation, and adapts your browser predictively. Fully local, from-scratch focus classifier." />
+  <meta property="og:image" content="meridian-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --primary: rgba(255,255,255,0.92);
+      --body: rgba(255,255,255,0.5);
+      --secondary: rgba(255,255,255,0.35);
+      --muted: rgba(255,255,255,0.25);
+      --subtle: rgba(255,255,255,0.15);
+      --slash: rgba(255,255,255,0.1);
+      --border: rgba(255,255,255,0.06);
+      --border-hover: rgba(255,255,255,0.15);
+      --green: #4ade80;
+      --yellow: #facc15;
+      --red: #f87171;
+      --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --max: 720px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--body); font-family: var(--mono);
+      line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+      font-weight: 400; font-size: 15px;
+    }
+    /* faint film-grain, like the main site */
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+    a { color: rgba(255,255,255,0.55); text-decoration: none; border-bottom: 1px solid var(--border-hover); transition: color .25s, border-color .25s; }
+    a:hover { color: rgba(255,255,255,0.9); border-bottom-color: rgba(255,255,255,0.5); }
+
+    /* nav */
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 26px 0; font-size: 13px; }
+    nav .brand { color: var(--primary); font-weight: 500; letter-spacing: 0.02em; border: 0; }
+    nav .brand .sl { color: var(--slash); }
+    nav .links { display: flex; gap: 20px; }
+    nav .links a { border: 0; color: var(--secondary); }
+    nav .links a:hover { color: var(--primary); }
+
+    /* hero */
+    .hero { padding: 90px 0 70px; }
+    .mark { width: 76px; height: 76px; margin-bottom: 34px; }
+    h1 { font-size: clamp(2.4rem, 7vw, 4rem); color: var(--primary); font-weight: 500; line-height: 1.02; letter-spacing: -0.01em; }
+    h1 .sl { color: var(--slash); font-weight: 400; }
+    .tagline { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 20px; }
+    .lede { font-size: clamp(1rem, 2.4vw, 1.15rem); color: var(--body); font-weight: 300; margin-top: 26px; max-width: 560px; line-height: 1.7; }
+    .lede b { color: var(--primary); font-weight: 400; }
+    .cta { display: flex; gap: 14px; margin-top: 38px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; font-size: 13px; letter-spacing: 0.03em; padding: 11px 20px; border-radius: 5px;
+      border: 1px solid var(--border-hover); color: var(--body); transition: .25s; background: transparent;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.35); color: var(--primary); }
+    .btn.primary { border-color: rgba(74,222,128,0.4); color: var(--green); }
+    .btn.primary:hover { border-color: rgba(74,222,128,0.7); background: rgba(74,222,128,0.06); }
+
+    /* section header */
+    .sec { padding: 46px 0; border-top: 1px solid var(--border); }
+    .sec-label { font-size: 12px; letter-spacing: 0.08em; color: var(--secondary); text-transform: lowercase; margin-bottom: 28px; display: flex; align-items: baseline; gap: 0.4em; }
+    .sec-label::before { content: '/'; color: var(--slash); }
+    h2 { font-size: 1.35rem; color: var(--primary); font-weight: 500; margin-bottom: 14px; }
+
+    /* feature grid */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 40px; }
+    .feat h3 { font-size: 0.95rem; color: var(--primary); font-weight: 500; margin-bottom: 8px; display: flex; align-items: center; gap: 9px; }
+    .feat .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .feat p { font-size: 0.85rem; color: var(--body); font-weight: 300; line-height: 1.7; }
+
+    /* mock dashboard */
+    .mock {
+      border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.015);
+      padding: 22px; max-width: 380px; margin: 0 auto; font-size: 13px;
+    }
+    .mock .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .mock .m-label { font-size: 11px; color: var(--secondary); }
+    .mock .m-label::before { content: '/'; color: var(--slash); margin-right: 4px; }
+    .mock .big { font-size: 52px; color: var(--primary); font-weight: 500; line-height: 1; margin: 6px 0 4px; }
+    .mock .big small { font-size: 14px; color: var(--muted); }
+    .mock .bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 14px 0 22px; }
+    .mock .bar > i { display: block; height: 100%; width: 72%; background: var(--green); }
+    .mock .timeline { display: flex; height: 24px; gap: 1px; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+    .mock .timeline i { flex: 1; }
+    .mock .seg-g { background: var(--green); } .mock .seg-y { background: var(--yellow); } .mock .seg-r { background: var(--red); }
+    .mock .stat-row { display: flex; gap: 12px; margin-top: 16px; }
+    .mock .stat { flex: 1; }
+    .mock .stat b { display: block; color: var(--primary); font-size: 17px; font-weight: 500; }
+    .mock .stat span { font-size: 10px; color: var(--muted); }
+
+    /* how-it-works steps */
+    ol.steps { list-style: none; counter-reset: s; }
+    ol.steps li { counter-increment: s; position: relative; padding: 0 0 22px 42px; font-size: 0.88rem; font-weight: 300; color: var(--body); }
+    ol.steps li::before {
+      content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 0;
+      font-size: 12px; color: var(--slash); border: 1px solid var(--border); border-radius: 5px; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center; color: var(--secondary);
+    }
+    ol.steps li b { color: var(--primary); font-weight: 500; }
+
+    code { background: rgba(255,255,255,0.05); padding: 0.15em 0.4em; border-radius: 3px; font-size: 0.86em; color: rgba(255,255,255,0.75); }
+    .install { font-size: 0.88rem; font-weight: 300; }
+    .install li { margin-bottom: 10px; margin-left: 18px; }
+
+    .privacy-note { font-size: 0.9rem; font-weight: 300; color: var(--body); border-left: 2px solid rgba(74,222,128,0.4); padding-left: 18px; }
+    .privacy-note b { color: var(--primary); font-weight: 500; }
+
+    footer { padding: 44px 0 60px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { border: 0; color: var(--secondary); }
+    footer a:hover { color: var(--primary); }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .wrap { padding: 0 22px; }
+      nav .links { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top">meridian<span class="sl">/</span></a>
+      <div class="links">
+        <a href="#how">how</a>
+        <a href="#install">install</a>
+        <a href="https://github.com/hadimoumeni/meridian">github</a>
+        <a href="https://hadimoumeni.com">hadimoumeni</a>
+      </div>
+    </nav>
+
+    <header class="hero" id="top">
+      <svg class="mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="1" y="1" width="98" height="98" rx="22" fill="#0d0d0d" stroke="rgba(255,255,255,0.09)"/>
+        <circle cx="50" cy="50" r="30" stroke="rgba(255,255,255,0.92)" stroke-width="3"/>
+        <ellipse cx="50" cy="50" rx="13" ry="30" stroke="rgba(255,255,255,0.45)" stroke-width="2.2"/>
+        <ellipse cx="50" cy="50" rx="30" ry="12" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+        <circle cx="70" cy="30" r="8" fill="#4ade80"/>
+      </svg>
+      <h1>meridian<span class="sl">/</span></h1>
+      <div class="tagline">attention intelligence</div>
+      <p class="lede">A Chrome extension that audits how your attention actually moves, learns your
+        personal focus patterns, and <b>blocks distractions before you reach them</b> — predicting
+        fragmentation from a focus classifier trained, from scratch, on your own browsing.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/hadimoumeni/meridian">get it on github →</a>
+        <a class="btn" href="#how">how it works</a>
+      </div>
+    </header>
+
+    <section class="sec reveal">
+      <div class="sec-label">what it does</div>
+      <div class="grid">
+        <div class="feat">
+          <h3><span class="dot" style="background:var(--green)"></span>Audits attention</h3>
+          <p>Every visit is recorded with duration and <em>active</em> engagement — real interaction vs. idle — bucketed by time of day and weekday, all in a local IndexedDB.</p>
+        </div>
+        <div class="feat">
+          <h3><span class="dot" style="background:var(--yellow)"></span>Learns you</h3>
+          <p>A logistic-regression focus classifier — no ML library, pure JavaScript — updates its weights online, one gradient step per session, from priors toward the individual you.</p>
+        </div>
+        <div class="feat">
+          <h3><span class="dot" style="background:var(--red)"></span>Predicts &amp; blocks</h3>
+          <p>Every five minutes it scores your live focus. When it's predicted to fragment, distracting domains are held back on a calm page — with a one-tap 10-minute override.</p>
+        </div>
+        <div class="feat">
+          <h3><span class="dot" style="background:#60a5fa"></span>Reports weekly</h3>
+          <p>Each Sunday, a three-paragraph attention report — generated locally with Ollama if you have it, and a data-driven template if you don't. Nothing leaves the device.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec reveal">
+      <div class="sec-label">the dashboard</div>
+      <div class="mock">
+        <div class="row"><span class="m-label">focus-score</span><span class="m-label" style="color:var(--green)">focused</span></div>
+        <div class="big">72<small>/100</small></div>
+        <div class="bar"><i></i></div>
+        <div class="m-label">today</div>
+        <div class="timeline">
+          <i class="seg-g" style="flex:6"></i><i class="seg-g" style="flex:4"></i><i class="seg-y" style="flex:2"></i>
+          <i class="seg-g" style="flex:5"></i><i class="seg-r" style="flex:1"></i><i class="seg-g" style="flex:3"></i>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><b>4h 12m</b><span>tracked</span></div>
+          <div class="stat"><b>2h 48m</b><span>focused</span></div>
+          <div class="stat"><b>3.1</b><span>switch/hr</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec reveal" id="how">
+      <div class="sec-label">how it works</div>
+      <ol class="steps">
+        <li><b>Observe.</b> Tab and window events start and end sessions; the content script measures whether you're actually interacting. Idle and window-blur pause the clock so away-time never counts as focus.</li>
+        <li><b>Featurize.</b> Each closed session becomes a feature vector: time-of-day bucket, weekday, normalized context-switch rate, capped duration, active-engagement ratio, and recent distracting-domain ratio.</li>
+        <li><b>Label &amp; learn.</b> A heuristic auto-labels the session (long + engaged + low-switch + productive ⇒ focused), then the classifier takes one online gradient step. Its weights are visible and reset-able in settings.</li>
+        <li><b>Predict.</b> Every five minutes it scores the last 30 minutes of context into a live focus probability, surfaced as a toolbar badge and an optional on-page pill.</li>
+        <li><b>Adapt.</b> Below your threshold, <code>declarativeNetRequest</code> redirects distracting domains to a hold page. Above it, the rules lift automatically.</li>
+        <li><b>Reflect.</b> Weekly, it aggregates the data and writes a report — the same summary powers a local Ollama model or the built-in template.</li>
+      </ol>
+    </section>
+
+    <section class="sec reveal" id="install">
+      <div class="sec-label">install</div>
+      <ol class="install">
+        <li><code>git clone https://github.com/hadimoumeni/meridian.git</code></li>
+        <li>Open <code>chrome://extensions</code> and enable <b>Developer mode</b>.</li>
+        <li><b>Load unpacked</b> → select the <code>meridian/</code> folder.</li>
+        <li>Pin it. The badge shows your live focus score; click for the dashboard.</li>
+      </ol>
+      <p style="font-size:0.85rem;font-weight:300;margin-top:20px;color:var(--secondary)">Optional, for AI reports: install <a href="https://ollama.com">Ollama</a> and <code>ollama pull llama3.2</code>. Meridian auto-detects an installed model — without one, you still get a full template report.</p>
+    </section>
+
+    <section class="sec reveal">
+      <div class="sec-label">privacy</div>
+      <p class="privacy-note"><b>100% local.</b> No servers, no accounts, no analytics. The only network request Meridian ever makes is to a local Ollama instance on <code>localhost</code> — and only if you choose to run one. Export everything as JSON, or delete all of it, whenever you like.</p>
+    </section>
+
+    <footer>
+      <span>Meridian · a project by <a href="https://hadimoumeni.com">Hadi Moumeni</a></span>
+      <span><a href="https://github.com/hadimoumeni/meridian">source</a> · MIT · local-only</span>
+    </footer>
+  </div>
+
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

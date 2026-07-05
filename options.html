@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Meridian · settings</title>
+  <link rel="stylesheet" href="styles/fonts.css" />
+  <link rel="stylesheet" href="styles/ui.css" />
+  <style>
+    body { min-height: 100vh; }
+    .container { max-width: 680px; margin: 0 auto; padding: 64px 40px 96px; }
+    .head { margin-bottom: 48px; }
+    .head h1 {
+      font-size: 28px; font-weight: 500; color: var(--text-primary); letter-spacing: 0.01em;
+      display: flex; align-items: baseline; gap: 0.3em;
+    }
+    .head h1::before { content: '/'; color: var(--text-slash); }
+    .head p { font-size: 12px; color: var(--text-muted); margin-top: 8px; letter-spacing: 0.04em; }
+
+    section { margin-bottom: 44px; }
+    .section-label { font-size: 12px; margin-bottom: 14px; }
+    .desc { font-size: 11.5px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.6; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-default);
+      border-radius: 999px; padding: 4px 6px 4px 11px; color: var(--text-body);
+    }
+    .chip button { background: none; border: 0; color: var(--text-muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+    .chip button:hover { color: var(--red); }
+    .chip.empty { border-style: dashed; color: var(--text-muted); }
+
+    .add-row { display: flex; gap: 8px; }
+    .add-row input {
+      flex: 1; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-default);
+      border-radius: 4px; padding: 8px 10px; font-size: 12px; color: var(--text-primary); outline: none;
+    }
+    .add-row input:focus { border-color: var(--border-hover); }
+    .btn {
+      background: transparent; border: 1px solid var(--border-default); color: var(--text-secondary);
+      border-radius: 4px; padding: 8px 14px; font-size: 11.5px; letter-spacing: 0.04em; cursor: pointer;
+      transition: 0.25s; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--border-hover); color: var(--text-body); }
+    .btn.danger:hover { border-color: rgba(248, 113, 113, 0.5); color: var(--red); }
+
+    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+    .switch-row .k { font-size: 12.5px; color: var(--text-body); }
+    .switch-row .k small { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .switch { position: relative; width: 34px; height: 18px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--border-default); border: 1px solid var(--border-hover); border-radius: 999px; cursor: pointer; transition: 0.3s; }
+    .slider::before { content: ''; position: absolute; width: 12px; height: 12px; left: 2px; top: 2px; background: var(--text-secondary); border-radius: 50%; transition: 0.3s var(--ease-out-expo); }
+    input:checked + .slider { background: rgba(74, 222, 128, 0.18); border-color: rgba(74, 222, 128, 0.5); }
+    input:checked + .slider::before { transform: translateX(16px); background: var(--green); }
+
+    .threshold { display: flex; align-items: center; gap: 14px; }
+    .threshold input[type=range] { flex: 1; accent-color: var(--yellow); }
+    .threshold .val { font-size: 20px; color: var(--text-primary); font-variant-numeric: tabular-nums; min-width: 54px; text-align: right; }
+
+    .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; margin-top: 8px; }
+    .model-grid .row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); padding: 2px 0; border-bottom: 1px solid var(--border-subtle); }
+    .model-grid .row .w { font-variant-numeric: tabular-nums; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .status { font-size: 11px; color: var(--text-muted); margin-top: 10px; min-height: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="head animate-in">
+      <h1>meridian</h1>
+      <p>attention intelligence · everything stays on this device</p>
+    </div>
+
+    <section class="animate-in d1">
+      <div class="section-label">blocking</div>
+      <div class="desc">Meridian predicts focus every few minutes. When predicted focus drops below the threshold, distracting domains are redirected to a hold page until it recovers.</div>
+      <div class="switch-row">
+        <div class="k">predictive blocking<small>master switch for redirecting distractions</small></div>
+        <label class="switch"><input type="checkbox" id="blockingEnabled" /><span class="slider"></span></label>
+      </div>
+      <div class="switch-row">
+        <div class="k">on-page focus pill<small>the small score indicator in the top-right of pages</small></div>
+        <label class="switch"><input type="checkbox" id="indicatorEnabled" /><span class="slider"></span></label>
+      </div>
+      <div class="rule"></div>
+      <div class="k" style="font-size:12.5px;margin-bottom:10px">blocking threshold</div>
+      <div class="threshold">
+        <input type="range" id="threshold" min="5" max="95" step="5" />
+        <div class="val" id="thresholdVal">35%</div>
+      </div>
+      <div class="desc" style="margin-top:8px">Block when predicted focus falls below this. Higher = stricter.</div>
+    </section>
+
+    <section class="animate-in d2">
+      <div class="section-label">blacklist · distracting domains</div>
+      <div class="desc">Domains eligible for predictive blocking.</div>
+      <div class="chips" id="distractingChips"></div>
+      <div class="add-row">
+        <input type="text" id="distractingInput" placeholder="e.g. news.ycombinator.com" />
+        <button class="btn" id="addDistracting">add</button>
+      </div>
+    </section>
+
+    <section class="animate-in d2">
+      <div class="section-label">whitelist · always allowed</div>
+      <div class="desc">Never blocked, and treated as productive when learning your patterns.</div>
+      <div class="chips" id="whitelistChips"></div>
+      <div class="add-row">
+        <input type="text" id="whitelistInput" placeholder="e.g. mail.google.com" />
+        <button class="btn" id="addWhitelist">add</button>
+      </div>
+    </section>
+
+    <section class="animate-in d3">
+      <div class="section-label">productive domains</div>
+      <div class="desc">A weak positive signal for the focus classifier's auto-labelling.</div>
+      <div class="chips" id="productiveChips"></div>
+      <div class="add-row">
+        <input type="text" id="productiveInput" placeholder="e.g. gitlab.com" />
+        <button class="btn" id="addProductive">add</button>
+      </div>
+    </section>
+
+    <section class="animate-in d4">
+      <div class="section-label">focus model</div>
+      <div class="desc">A logistic-regression classifier trained from scratch on your own sessions. Weights below are learned online — no data ever leaves the browser.</div>
+      <div id="modelStats" class="desc" style="color:var(--text-secondary)"></div>
+      <div class="model-grid" id="modelWeights"></div>
+    </section>
+
+    <section class="animate-in d5">
+      <div class="section-label">report</div>
+      <div class="desc">The weekly report generates automatically every Sunday at 9am using a local Ollama model if one is running, otherwise a local template. Trigger it now:</div>
+      <div class="actions">
+        <button class="btn" id="genReport">generate weekly report now</button>
+      </div>
+      <div class="status" id="reportStatus"></div>
+    </section>
+
+    <section class="animate-in d6">
+      <div class="section-label">data</div>
+      <div class="desc">All tracking lives in a local IndexedDB. Export a full JSON snapshot, or erase everything.</div>
+      <div class="actions">
+        <button class="btn" id="exportData">export as JSON</button>
+        <button class="btn danger" id="deleteData">delete all data</button>
+      </div>
+      <div class="status" id="dataStatus"></div>
+    </section>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

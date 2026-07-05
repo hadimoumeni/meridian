@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Meridian</title>
+  <link rel="stylesheet" href="styles/fonts.css" />
+  <style>
+    :root {
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0a0a; color: #e5e5e5; font-family: var(--font-mono);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100vh; margin: 0; text-align: center; padding: 24px;
+    }
+    .mark { font-size: 12px; letter-spacing: 0.12em; color: rgba(255,255,255,0.28); margin-bottom: 40px; }
+    .mark b { color: rgba(255,255,255,0.55); font-weight: 500; }
+    .score { font-size: 72px; font-weight: 500; color: #f87171; line-height: 1; font-variant-numeric: tabular-nums; }
+    .label { font-size: 12px; color: #666; margin-top: 10px; letter-spacing: 0.04em; }
+    .label::before { content: '/'; color: rgba(255,255,255,0.15); margin-right: 4px; }
+    .domain { font-size: 13px; color: #888; margin-top: 28px; }
+    .domain b { color: #bbb; font-weight: 500; }
+    .sub { font-size: 11px; color: rgba(255,255,255,0.22); margin-top: 14px; max-width: 340px; line-height: 1.6; }
+    .actions { margin-top: 36px; display: flex; gap: 12px; }
+    .override, .close {
+      padding: 9px 16px; background: transparent; border: 1px solid #2a2a2a; color: #777;
+      cursor: pointer; font-family: inherit; font-size: 11.5px; letter-spacing: 0.04em; border-radius: 4px;
+      transition: border-color 0.25s, color 0.25s;
+    }
+    .override:hover { border-color: #666; color: #aaa; }
+    .close:hover { border-color: rgba(248,113,113,0.4); color: #f87171; }
+    .foot { position: fixed; bottom: 22px; font-size: 10px; color: rgba(255,255,255,0.14); letter-spacing: 0.06em; }
+  </style>
+</head>
+<body>
+  <div class="mark"><b>meridian</b> / attention intelligence</div>
+  <div class="score" id="score">--</div>
+  <div class="label">predicted focus too low</div>
+  <div class="domain" id="domain"></div>
+  <div class="sub">Meridian predicted your focus is fragmenting and held this back before it could pull you in.</div>
+  <div class="actions">
+    <button class="override" id="override">override for 10 minutes</button>
+    <button class="close" id="close">close tab</button>
+  </div>
+  <div class="foot">local-only · nothing leaves this device</div>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>

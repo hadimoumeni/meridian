@@ -1,0 +1,15 @@
+{
+  "name": "meridian",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "A Chrome extension that audits focus patterns, predicts fragmentation, and adapts the browser predictively. Fully local.",
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hadimoumeni/meridian.git"
+  },
+  "license": "MIT"
+}

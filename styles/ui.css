@@ -1,0 +1,91 @@
+/* Meridian UI — mirrors the hadimoumeni.com design system:
+   #0a0a0a, JetBrains Mono, opacity-only text hierarchy, the "/" slash motif. */
+
+:root {
+  --color-bg: #0a0a0a;
+  --text-primary: rgba(255, 255, 255, 0.92);
+  --text-body: rgba(255, 255, 255, 0.5);
+  --text-secondary: rgba(255, 255, 255, 0.35);
+  --text-muted: rgba(255, 255, 255, 0.25);
+  --text-subtle: rgba(255, 255, 255, 0.15);
+  --text-slash: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.06);
+  --border-hover: rgba(255, 255, 255, 0.15);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --link-default: rgba(255, 255, 255, 0.4);
+  --link-hover: rgba(255, 255, 255, 0.7);
+  --green: #4ade80;
+  --yellow: #facc15;
+  --red: #f87171;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-mono);
+  background: var(--color-bg);
+  color: var(--text-body);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Section label: a dim slash + lowercase tag, matching the site's page headers. */
+.section-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  text-transform: lowercase;
+  margin-bottom: var(--space-sm);
+}
+.section-label::before {
+  content: '/';
+  color: var(--text-slash);
+  font-weight: 500;
+}
+
+.muted { color: var(--text-muted); }
+.subtle { color: var(--text-subtle); }
+.dim { color: var(--text-secondary); }
+
+a {
+  color: var(--link-default);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-hover);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+a:hover { color: var(--link-hover); border-bottom-color: var(--link-hover); }
+
+button, select, input {
+  font-family: var(--font-mono);
+  color: var(--text-body);
+}
+
+/* Divider */
+.rule { height: 1px; background: var(--border-default); border: 0; margin: var(--space-md) 0; }
+
+/* Fade-up entrance (mirrors the site's animate-in) */
+@keyframes meridianIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: meridianIn 0.5s var(--ease-out-expo) forwards; opacity: 0; }
+.d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.12s; }
+.d3 { animation-delay: 0.19s; } .d4 { animation-delay: 0.26s; }
+.d5 { animation-delay: 0.33s; } .d6 { animation-delay: 0.4s; }
+
+/* Scrollbars — thin and dim */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
+::-webkit-scrollbar-track { background: transparent; }
